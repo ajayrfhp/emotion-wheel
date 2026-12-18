@@ -56,6 +56,11 @@ That's it. No PWA install required, no service worker, no battery whitelisting.
 - **Pushover** for push notifications
 - Deployed on **Vercel**
 
+## Troubleshooting
+
+If the UI loads but saving emotions fails after database inactivity, follow the
+[Upstash recovery runbook](UPSTASH-RECOVERY.md).
+
 ## Local development
 
 ```bash

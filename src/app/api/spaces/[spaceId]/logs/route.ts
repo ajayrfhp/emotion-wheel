@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { redis, keys } from "@/lib/redis";
 import { sendPushoverToSpace } from "@/lib/pushover";
 import type { LogEntry } from "@/lib/store";
@@ -29,7 +29,6 @@ export async function POST(
   };
   await redis.set(keys.latest(spaceId), entry);
 
-  // Fire-and-forget push so the POST returns fast.
   const emoji = entry.emotionSnapshot.emoji ?? "💬";
   const title = `${emoji} ${entry.emotionSnapshot.name}`;
   const actionEmoji = entry.actionSnapshot.emoji ?? "";
@@ -42,12 +41,14 @@ export async function POST(
   const viewUrl =
     (process.env.NEXT_PUBLIC_BASE_URL ?? `https://${req.headers.get("host") ?? ""}`) +
     `/${spaceId}/view`;
-  void sendPushoverToSpace(spaceId, {
-    title,
-    body: bodyText,
-    url: viewUrl,
-    urlTitle: "Open Emotion Wheel",
-  }).catch((err) => console.warn("[pushover] failed", err));
+  after(() =>
+    sendPushoverToSpace(spaceId, {
+      title,
+      body: bodyText,
+      url: viewUrl,
+      urlTitle: "Open Emotion Wheel",
+    }).catch((err) => console.warn("[pushover] failed", err)),
+  );
 
   return NextResponse.json({ latest: entry });
 }
